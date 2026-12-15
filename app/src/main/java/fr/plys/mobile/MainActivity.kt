@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.plys.mobile.ui.CastScreen
 import fr.plys.mobile.ui.CatalogApp
 import fr.plys.mobile.ui.CatalogViewModel
 import fr.plys.mobile.ui.PlaybackScreen
@@ -36,8 +37,14 @@ class MainActivity : ComponentActivity() {
             PlysTheme {
                 val state by model.state.collectAsStateWithLifecycle()
                 val item = state.playback
-                LaunchedEffect(item != null) { requestedOrientation = screenOrientation(playing = item != null) }
-                if (item != null) {
+                // Picked from the cast button, a renderer plays every video started until the phone is picked again.
+                val castTarget by (application as PlysApplication).cast.target.collectAsStateWithLifecycle()
+                val playingHere = item != null && castTarget == null
+                LaunchedEffect(playingHere) { requestedOrientation = screenOrientation(playing = playingHere) }
+                val renderer = castTarget
+                if (item != null && renderer != null) {
+                    CastScreen(item, state.playbackPosition, model.api, renderer, model::closePlayer, state.playbackSource, state.playbackSelection)
+                } else if (item != null) {
                     PlaybackScreen(item, state.playbackPosition, model.api, model::closePlayer, state.playbackSource, state.playbackSelection)
                 } else {
                     CatalogApp(model, state, Modifier.fillMaxSize())

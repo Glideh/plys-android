@@ -120,6 +120,8 @@ fun DetailScreen(screen: Screen.Detail, model: CatalogViewModel) {
                                     Text(playLabel(item, playable, position), style = MaterialTheme.typography.titleSmall, maxLines = 1, softWrap = false)
                                 }
                                 if (position > 0 && item.playableVersion != null) Action(R.string.restart, iconOnly = true) { model.play(item, restart = true) }
+                                // Where the play button sends the video: the phone, or the renderer picked here.
+                                CastButton(model.cast)
                             } else if (item.children.isEmpty()) Text(stringResource(R.string.unavailable), color = Plys.Warning)
                             if (canPlay || item.kind == "episode") Action(if (item.watched) R.string.mark_unwatched else R.string.mark_watched, iconOnly = true) { model.toggleWatched() }
                             if (item.canWatchlist) Action(if (item.inWatchlist) R.string.remove_from_watchlist else R.string.add_to_watchlist, iconOnly = true) { model.toggleWatchlist() }

@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.plys.mobile.BuildConfig
 import fr.plys.mobile.R
+import fr.plys.mobile.cast.CastManager
 import fr.plys.mobile.data.CatalogKind
 import fr.plys.mobile.update.UpdateFailure
 import fr.plys.mobile.update.UpdateState
@@ -96,14 +97,15 @@ private fun androidx.compose.foundation.layout.RowScope.NavItem(icon: ImageVecto
 }
 
 /**
- * The web header: the brand, and a menu holding what the TV's rail kept at its bottom (an available update, sign out
+ * The web header: the brand, the cast button, and a menu holding what the TV's rail kept at its bottom (an available update, sign out
  * and the server and client versions).
  */
 @Composable
-fun TopBar(serverVersion: String, update: UpdateState, installUpdate: () -> Unit, signOut: () -> Unit, modifier: Modifier = Modifier) {
+fun TopBar(serverVersion: String, update: UpdateState, cast: CastManager, installUpdate: () -> Unit, signOut: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().background(Plys.Surface950).statusBarsPadding().height(56.dp).padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Brand(Modifier.weight(1f), markSize = 30.dp)
+        CastButton(cast)
         var open by remember { mutableStateOf(false) }
         Box {
             IconButton(onClick = { open = true }) {

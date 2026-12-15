@@ -106,7 +106,7 @@ import java.util.Date
 import fr.plys.mobile.ui.PlysButton as Button
 
 /** Seconds moved by one left or right press while the controls are hidden, or by the rewind and forward buttons. */
-private const val DPAD_SEEK_SECONDS = 10.0
+internal const val DPAD_SEEK_SECONDS = 10.0
 
 /** Seconds moved by one press of the remote's seek keys (rewind, fast forward, previous, next). */
 private const val SKIP_SEEK_SECONDS = 60.0
@@ -524,7 +524,7 @@ private fun AutoplayToggle(enabled: Boolean, onToggle: () -> Unit) {
 
 /** Position, duration and, while playing, the time left and the time the video will end. */
 @Composable
-private fun Progress(
+internal fun Progress(
     position: Double,
     duration: Double,
     showEnd: Boolean,
@@ -583,7 +583,7 @@ private fun PlaybackTimeline(position: Double, duration: Double, showCursor: Boo
 }
 
 @Composable
-private fun IconAction(icon: ImageVector, label: Int, modifier: Modifier = Modifier, enabled: Boolean = true, primary: Boolean = false, onClick: () -> Unit) {
+internal fun IconAction(icon: ImageVector, label: Int, modifier: Modifier = Modifier, enabled: Boolean = true, primary: Boolean = false, onClick: () -> Unit) {
     Button(onClick = onClick, modifier = modifier, enabled = enabled, primary = primary, shape = androidx.compose.foundation.shape.CircleShape,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(10.dp)) {
         Icon(icon, contentDescription = stringResource(label), modifier = Modifier.size(24.dp), tint = androidx.compose.material3.LocalContentColor.current)

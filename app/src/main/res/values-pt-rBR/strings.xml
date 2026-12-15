@@ -200,4 +200,15 @@
     <string name="bandwidth_unknown">desconhecido</string>
     <string name="bandwidth_limited">limitado a %1$s</string>
     <string name="menu">Menu</string>
+    <string name="cast_button">Transmitir</string>
+    <string name="cast_to">Reproduzir em</string>
+    <string name="cast_this_phone">Este telefone</string>
+    <string name="cast_searching">Procurando na rede…</string>
+    <string name="cast_none">Nenhum dispositivo encontrado. Verifique se ele está ligado e na mesma rede que este telefone.</string>
+    <string name="cast_search_again">Procurar novamente</string>
+    <string name="cast_playing_on">Reproduzindo em %1$s</string>
+    <string name="cast_stop">Parar a transmissão</string>
+    <string name="cast_device_lost">%1$s não responde.</string>
+    <string name="cast_stopped_on_device">A reprodução foi interrompida em %1$s.</string>
+    <string name="cast_failed">%1$s não conseguiu reproduzir este vídeo.</string>
 </resources>

@@ -200,4 +200,15 @@
     <string name="bandwidth_unknown">inconnu</string>
     <string name="bandwidth_limited">limité à %1$s</string>
     <string name="menu">Menu</string>
+    <string name="cast_button">Caster</string>
+    <string name="cast_to">Lire sur</string>
+    <string name="cast_this_phone">Ce téléphone</string>
+    <string name="cast_searching">Recherche sur le réseau…</string>
+    <string name="cast_none">Aucun appareil trouvé. Vérifiez qu’il est allumé et sur le même réseau que ce téléphone.</string>
+    <string name="cast_search_again">Rechercher à nouveau</string>
+    <string name="cast_playing_on">Lecture sur %1$s</string>
+    <string name="cast_stop">Arrêter le cast</string>
+    <string name="cast_device_lost">%1$s ne répond pas.</string>
+    <string name="cast_stopped_on_device">La lecture a été arrêtée sur %1$s.</string>
+    <string name="cast_failed">%1$s n’a pas pu lire cette vidéo.</string>
 </resources>

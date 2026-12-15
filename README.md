@@ -10,7 +10,11 @@ Plys Android TV app (`android-tv/` in the Plys repository) and offers the same f
 - responsive filters: the search takes the whole width, the filters, sort and library buttons scroll sideways, and
   the filters dialog shows one criterion per line on a narrow screen;
 - the item page with the backdrop across the top of the screen; the poster thumbnail only shows on wide screens;
-- the Media3 player with touch controls (tap to show or hide, double tap to move 10 seconds, draggable timeline).
+- the Media3 player with touch controls (tap to show or hide, double tap to move 10 seconds, draggable timeline);
+- casting to the DLNA/UPnP renderers of the local network (Samsung TVs, NovaCast and other renderer apps): the cast
+  button of the top bar and of the item page lists them, and while one is picked, every video started plays on it
+  with the phone as its remote. The renderer receives an H.264/AAC HLS stream of at most 1080p, as the server
+  produces it for any player; text subtitles are not shown on the renderer, image subtitles are burned in.
 
 The app stays in portrait for now; the player rotates freely. The orientation is decided in one place
 (`app/src/main/java/fr/plys/mobile/ui/Orientation.kt`) and the layouts adapt to their width, so landscape can be

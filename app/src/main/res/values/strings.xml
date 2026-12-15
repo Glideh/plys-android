@@ -200,4 +200,15 @@
     <string name="bandwidth_unknown">unknown</string>
     <string name="bandwidth_limited">limited to %1$s</string>
     <string name="menu">Menu</string>
+    <string name="cast_button">Cast</string>
+    <string name="cast_to">Play on</string>
+    <string name="cast_this_phone">This phone</string>
+    <string name="cast_searching">Searching the network…</string>
+    <string name="cast_none">No device found. Check that it is on and on the same network as this phone.</string>
+    <string name="cast_search_again">Search again</string>
+    <string name="cast_playing_on">Playing on %1$s</string>
+    <string name="cast_stop">Stop casting</string>
+    <string name="cast_device_lost">%1$s does not respond.</string>
+    <string name="cast_stopped_on_device">Playback was stopped on %1$s.</string>
+    <string name="cast_failed">%1$s could not play this video.</string>
 </resources>
