@@ -1,33 +1,43 @@
+# Tests: Android unit tests and lint (debug and release), plus a debug APK to try the change.
+# On a push to develop whose VERSION differs from main's, a green run then promotes the commit: main is
+# fast-forwarded to it (or created) and the Release workflow is started on main. main only receives tested
+# commits this way, so it has no push trigger here and the release does not run the tests again.
 name: Tests
 
 on:
   push:
     branches: [develop]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  # Pushes are never cancelled, so a run cannot stop between the promotion and the release dispatch.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   android:
     name: Android (unit tests, lint, debug APK)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run as the runner user
         run: printf 'UID=%s\nGID=%s\n' "$(id -u)" "$(id -g)" > .env
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/android-gradle/caches/modules-2
           key: android-gradle-v1-${{ hashFiles('*.gradle.kts', 'app/*.gradle.kts') }}
           restore-keys: android-gradle-v1-
       - run: docker compose build android-build
-      - name: Run unit tests, lint and build the debug APK
+      - name: Run unit tests and lint, build the debug APK
         env:
           ANDROID_GRADLE_CACHE: ${{ runner.temp }}/android-gradle
         run: |
           for attempt in 1 2 3; do
-            if docker compose run --rm android-build :app:testDebugUnitTest :app:lintDebug :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/android-gradle.log"; then
+            if docker compose run --rm android-build :app:testDebugUnitTest :app:testReleaseUnitTest :app:lintDebug :app:lintRelease :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/android-gradle.log"; then
               exit 0
             fi
             if [[ "$attempt" == 3 ]] || ! grep -Fq 'Received status code 429 from server' "$RUNNER_TEMP/android-gradle.log"; then
@@ -36,15 +46,73 @@ jobs:
             echo "Maven rate limit encountered; retrying in $((attempt * 60)) seconds."
             sleep "$((attempt * 60))"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: app-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: ignore
       - name: Upload reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-reports
           path: app/build/reports/
           if-no-files-found: ignore
+
+  promote:
+    name: Promote to main
+    needs: android
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          # The job token cannot push commits that change .github/workflows; a deploy key with write access can.
+          ssh-key: ${{ secrets.MAIN_DEPLOY_KEY }}
+      - id: check
+        name: Compare VERSION with main
+        run: |
+          version="$(.github/scripts/check-release.sh)"
+          if git rev-parse --verify --quiet origin/main > /dev/null; then
+            released="$(git show origin/main:VERSION 2> /dev/null | tr -d '[:space:]')"
+          else
+            released=""
+          fi
+          if [[ "$version" == "$released" ]]; then
+            echo "VERSION $version is already on main: nothing to release."
+            echo "promote=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "VERSION ${released:-(none)} on main, $version on develop: promoting $GITHUB_SHA."
+            echo "promote=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Fast-forward main
+        if: steps.check.outputs.promote == 'true'
+        env:
+          HAS_KEY: ${{ secrets.MAIN_DEPLOY_KEY != '' }}
+        run: |
+          if [[ "$HAS_KEY" != "true" ]]; then
+            echo "::error::The MAIN_DEPLOY_KEY repository secret is missing: main cannot be updated."
+            exit 1
+          fi
+          if git rev-parse --verify --quiet origin/main > /dev/null \
+            && ! git merge-base --is-ancestor origin/main "$GITHUB_SHA"; then
+            echo "::error::main has commits that are not on develop: merge main into develop first."
+            exit 1
+          fi
+          git push origin "$GITHUB_SHA:refs/heads/main"
+      - name: Start the release on main
+        if: steps.check.outputs.promote == 'true'
+        # Retried in case the dispatch API does not see the new main yet. If it still fails, start Release by
+        # hand on main: VERSION now matches, so a later push would not promote again.
+        run: |
+          for _ in 1 2 3; do
+            gh workflow run release.yml --ref main && exit 0
+            sleep 10
+          done
+          exit 1

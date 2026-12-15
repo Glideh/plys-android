@@ -5,6 +5,13 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
+// VERSION (x.y.z) is the only place the version is set; changing it on develop starts a release (see README).
+// The version code follows it, so each release can update the previous one: x * 1,000,000 + y * 1,000 + z.
+val appVersion = providers.fileContents(rootProject.layout.projectDirectory.file("VERSION")).asText.get().trim()
+val appVersionCode = Regex("""(\d{1,3})\.(\d{1,3})\.(\d{1,3})""").matchEntire(appVersion)
+    ?.destructured?.let { (major, minor, patch) -> major.toInt() * 1_000_000 + minor.toInt() * 1_000 + patch.toInt() }
+    ?: error("VERSION must contain x.y.z with numbers below 1000, got '$appVersion'")
+
 android {
     namespace = "fr.plys.mobile"
     compileSdk = 35
@@ -12,8 +19,8 @@ android {
         applicationId = "fr.plys.mobile"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["appLabel"] = "@string/app_name"
         // Scheme of the links into the app; the debug app has its own, so both can be installed side by side.
