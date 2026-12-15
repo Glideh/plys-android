@@ -60,13 +60,13 @@ class ReleaseFeedTest {
         server.enqueue(MockResponse().setBody("""{"tag_name":"0.7.5"}""").setHeader("ETag", "\"abc\""))
         server.enqueue(MockResponse().setResponseCode(304))
         server.enqueue(MockResponse().setResponseCode(404))
-        val feed = ReleaseFeed(OkHttpClient(), server.url("/repos/o/r/releases/latest").toString(), "Plys-TV/test")
+        val feed = ReleaseFeed(OkHttpClient(), server.url("/repos/o/r/releases/latest").toString(), "Plys-Android/test")
 
         assertEquals(FeedResult.Changed("""{"tag_name":"0.7.5"}""", "\"abc\""), feed.fetch(null))
         val first = server.takeRequest()
         assertNull(first.getHeader("If-None-Match"))
         assertEquals("application/vnd.github+json", first.getHeader("Accept"))
-        assertEquals("Plys-TV/test", first.getHeader("User-Agent"))
+        assertEquals("Plys-Android/test", first.getHeader("User-Agent"))
 
         assertEquals(FeedResult.NotModified, feed.fetch("\"abc\""))
         assertEquals("\"abc\"", server.takeRequest().getHeader("If-None-Match"))
@@ -77,6 +77,6 @@ class ReleaseFeedTest {
     @Test fun networkFailuresKeepTheStoredState() {
         val url = server.url("/latest").toString()
         server.shutdown()
-        assertEquals(FeedResult.Unavailable, ReleaseFeed(OkHttpClient(), url, "Plys-TV/test").fetch(null))
+        assertEquals(FeedResult.Unavailable, ReleaseFeed(OkHttpClient(), url, "Plys-Android/test").fetch(null))
     }
 }

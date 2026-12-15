@@ -400,7 +400,7 @@ data class AutoplayRequest(val autoplayNext: Boolean)
 data class LoginRequest(
     val username: String,
     val password: String,
-    val deviceName: String = "Android TV",
+    val deviceName: String = "Android",
     val tokenDelivery: String = "body",
 )
 
@@ -408,7 +408,7 @@ data class LoginRequest(
 data class RefreshRequest(val refreshToken: String)
 
 @Serializable
-data class DeviceLoginRequest(val deviceName: String = "Android TV")
+data class DeviceLoginRequest(val deviceName: String = "Android")
 
 @Serializable
 data class DeviceLoginStart(
