@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.core.content.edit
 import androidx.core.net.toUri
@@ -18,11 +19,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -40,15 +39,21 @@ sealed interface UpdateState {
     data class Failed(val update: AvailableUpdate, val reason: UpdateFailure) : UpdateState
 }
 
-private const val CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
+internal const val CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
 private const val PREFS = "plys-update"
 private const val KEY_ETAG = "etag"
 private const val KEY_BODY = "body"
 
 /**
- * Updates the app from the GitHub releases: the latest release is read silently at launch and then once a day while
- * the app runs, with its ETag so that an unchanged release costs a 304. A newer release shows an entry in the rail;
- * selecting it downloads the APK and hands it to the system installer, which asks the user to confirm.
+ * Whether the latest release is read again: at the first foreground of the process, then when the app comes back after
+ * [CHECK_INTERVAL_MS]. [lastCheck] and [now] come from the same clock, one that keeps counting while the phone sleeps.
+ */
+internal fun checkDue(lastCheck: Long?, now: Long): Boolean = lastCheck == null || now - lastCheck >= CHECK_INTERVAL_MS
+
+/**
+ * Updates the app from the GitHub releases: the latest release is read silently when the app comes to the foreground,
+ * at most once a day, with its ETag so that an unchanged release costs a 304. A newer release puts a badge on the menu
+ * and an entry in it; selecting it downloads the APK and hands it to the system installer, which asks the user to confirm.
  */
 class AppUpdater(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -62,20 +67,24 @@ class AppUpdater(private val context: Context) {
         ?.let { ReleaseFeed(http, "https://api.github.com/repos/$it/releases/latest", userAgent) }
     private val mutableState = MutableStateFlow<UpdateState>(UpdateState.None)
     val state: StateFlow<UpdateState> = mutableState.asStateFlow()
-    private var checks: Job? = null
+    private var checking: Job? = null
+    private var lastCheck: Long? = null
     private var download: Job? = null
     private val updatesDir get() = File(context.cacheDir, "updates")
 
-    /** Starts the background checks once per process; later calls do nothing. */
+    /**
+     * The app came to the foreground. A phone sleeps most of the day and the process lives on, so this, not a timer, is
+     * when a check is due. Coming back from the "install unknown apps" setting with the permission granted continues
+     * the update that asked for it.
+     */
     @Synchronized
-    fun start() {
-        if (feed == null || checks != null) return
-        checks = scope.launch {
-            while (isActive) {
-                check()
-                delay(CHECK_INTERVAL_MS)
-            }
-        }
+    fun foreground() {
+        if (feed == null) return
+        if (mutableState.value is UpdateState.NeedsPermission && context.packageManager.canRequestPackageInstalls()) install()
+        val now = SystemClock.elapsedRealtime()
+        if (checking?.isActive == true || !checkDue(lastCheck, now)) return
+        lastCheck = now
+        checking = scope.launch { check() }
     }
 
     private fun check() {
@@ -98,7 +107,7 @@ class AppUpdater(private val context: Context) {
         }
     }
 
-    /** The rail entry was selected: downloads the APK, then asks the system to install it. */
+    /** The menu entry was selected: downloads the APK, then asks the system to install it. */
     fun install() {
         val update = mutableState.value.update() ?: return
         if (mutableState.value is UpdateState.Downloading || mutableState.value is UpdateState.Installing) return
@@ -133,7 +142,7 @@ class AppUpdater(private val context: Context) {
         try {
             context.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            // Some TV builds have no such screen: the hint in the rail still tells the user what to allow.
+            // Some builds have no such screen: the hint in the menu still tells the user what to allow.
         }
     }
 

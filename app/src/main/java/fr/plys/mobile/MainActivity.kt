@@ -28,8 +28,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
-        // Silent and non-blocking: a newer release only shows up later as an entry in the menu.
-        (application as PlysApplication).updater.start()
         splashScreen.setOnExitAnimationListener { splash ->
             splash.view.animate().alpha(0f).setDuration(280L).withEndAction { splash.remove() }.start()
         }
@@ -51,5 +49,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Silent and non-blocking: a newer release only shows up later as a badge on the menu and an entry in it.
+        (application as PlysApplication).updater.foreground()
     }
 }

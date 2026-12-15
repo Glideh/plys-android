@@ -185,7 +185,7 @@
     <string name="update_downloading">Baixando a atualização…</string>
     <string name="update_downloading_progress">Baixando… %1$d%%</string>
     <string name="update_installing">Instalando…</string>
-    <string name="update_permission">Permita que o Plys instale apps desconhecidos nas configurações e selecione a atualização de novo.</string>
+    <string name="update_permission">Permita que o Plys instale apps desconhecidos nas configurações: a atualização continua quando você voltar.</string>
     <string name="update_download_failed">O download falhou. Selecione a atualização para tentar de novo.</string>
     <string name="update_install_failed">A instalação falhou. Selecione a atualização para tentar de novo.</string>
     <string name="update_signature">Esta cópia do Plys foi assinada com outra chave: desinstale-a e instale a nova versão manualmente uma vez.</string>
@@ -200,6 +200,7 @@
     <string name="bandwidth_unknown">desconhecido</string>
     <string name="bandwidth_limited">limitado a %1$s</string>
     <string name="menu">Menu</string>
+    <string name="menu_update_available">Menu, atualização disponível</string>
     <string name="cast_button">Transmitir</string>
     <string name="cast_to">Reproduzir em</string>
     <string name="cast_this_phone">Este telefone</string>

@@ -35,6 +35,13 @@ class ReleaseFeedTest {
         assertFalse(isNewer("0.8.0", "dev"))
     }
 
+    @Test fun aCheckIsDueAtTheFirstForegroundThenOnceADay() {
+        assertTrue(checkDue(null, 5_000))
+        assertFalse(checkDue(5_000, 5_000))
+        assertFalse(checkDue(5_000, 5_000 + CHECK_INTERVAL_MS - 1))
+        assertTrue(checkDue(5_000, 5_000 + CHECK_INTERVAL_MS))
+    }
+
     @Test fun onlyNewerStableReleasesWithAnApkAreOffered() {
         assertEquals(AvailableUpdate("0.7.5", "https://example.test/app-debug.apk", 1234),
             availableUpdate(release("0.7.5", "notes.txt", "app-debug.apk"), "0.7.4"))

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
@@ -18,6 +17,8 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -109,10 +110,11 @@ fun TopBar(serverVersion: String, update: UpdateState, cast: CastManager, instal
         var open by remember { mutableStateOf(false) }
         Box {
             IconButton(onClick = { open = true }) {
-                Box {
-                    Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.menu), tint = Plys.Text)
-                    // A dot keeps an available update noticeable while the menu is closed.
-                    if (update != UpdateState.None) Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(Plys.Accent400, CircleShape))
+                // A badge keeps an available update noticeable while the menu is closed, and screen readers announce it.
+                val pending = update != UpdateState.None
+                BadgedBox(badge = { if (pending) Badge(containerColor = Plys.Accent400) }) {
+                    Icon(Icons.Outlined.MoreVert, tint = Plys.Text,
+                        contentDescription = stringResource(if (pending) R.string.menu_update_available else R.string.menu))
                 }
             }
             DropdownMenu(open, onDismissRequest = { open = false }, containerColor = Plys.Surface800) {
