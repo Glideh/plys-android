@@ -71,15 +71,15 @@ The pipelines (`.github/workflows/`):
   and release variants, and a debug APK uploaded as the `app-debug-apk` artifact.
 - **Build** (`build.yml`) builds the APK signed with the pinned key and uploads it as the `app-release-apk` artifact.
   The Release workflow calls it; it can also be started by hand on any branch.
-- **Release** (`release.yml`) only runs on `main`. It checks `VERSION`, calls Build, creates or moves the `x.y.z`
+- **Release** (`release.yml`) only runs on `master`. It checks `VERSION`, calls Build, creates or moves the `x.y.z`
   tag to the commit, then creates or updates the GitHub release with the APK. Its notes list the commits since the
   previous version tag, grouped by the area of their `Area - Summary` message (`Area #12 - Summary` links issue #12).
 
 To release, change `VERSION` on `develop` and push. When the Tests run of that push is green and `VERSION` differs
-from `main`'s, it fast-forwards `main` to the tested commit (creating `main` the first time) and starts Release on
-`main`. `main` only receives these promotions: never commit to it directly. If `main` has commits that are not on
-`develop`, the promotion stops; merge `main` into `develop` first. To publish the current `VERSION` again (for example
-after a failed release), start Release by hand on `main`.
+from `master`'s, it fast-forwards `master` to the tested commit (creating `master` the first time) and starts Release
+on `master`. `master` only receives these promotions: never commit to it directly. If `master` has commits that are
+not on `develop`, the promotion stops; merge `master` into `develop` first. To publish the current `VERSION` again
+(for example after a failed release), start Release by hand on `master`.
 
 ### Setting up the repository
 
@@ -95,7 +95,7 @@ after a failed release), start Release by hand on `main`.
 
 2. **`release` environment.** In *Settings → Environments*, create an environment named `release` and add these
    secrets. The Build job reads them from this environment; required reviewers or a deployment branch rule
-   (`main`) can be added to it to guard the key.
+   (`master`) can be added to it to guard the key.
 
    | Secret | Value |
    |---|---|
@@ -104,8 +104,8 @@ after a failed release), start Release by hand on `main`.
    | `ANDROID_KEY_ALIAS` | the key alias (`plys` above) |
    | `ANDROID_KEY_PASSWORD` | the key password |
 
-3. **Deploy key for `main`.** The job token cannot push commits that change `.github/workflows`, so the promotion
-   pushes `main` with a deploy key:
+3. **Deploy key for `master`.** The job token cannot push commits that change `.github/workflows`, so the promotion
+   pushes `master` with a deploy key:
 
    ```sh
    ssh-keygen -t ed25519 -N '' -C plys-android-promote -f main_deploy_key
@@ -113,7 +113,7 @@ after a failed release), start Release by hand on `main`.
 
    Add `main_deploy_key.pub` in *Settings → Deploy keys* with **Allow write access**, and the private key
    `main_deploy_key` as the repository secret `MAIN_DEPLOY_KEY` (*Settings → Secrets and variables → Actions*).
-   Then delete both files. If `main` is protected, allow this deploy key to bypass the rule that blocks pushes.
+   Then delete both files. If `master` is protected, allow this deploy key to bypass the rule that blocks pushes.
 
 4. **Actions permissions.** In *Settings → Actions → General*, keep Actions enabled for this repository. The
    workflows ask for the permissions they need (`contents: write` to tag and release, `actions: write` to start

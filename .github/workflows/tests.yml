@@ -1,6 +1,6 @@
 # Tests: Android unit tests and lint (debug and release), plus a debug APK to try the change.
-# On a push to develop whose VERSION differs from main's, a green run then promotes the commit: main is
-# fast-forwarded to it (or created) and the Release workflow is started on main. main only receives tested
+# On a push to develop whose VERSION differs from master's, a green run then promotes the commit: master is
+# fast-forwarded to it (or created) and the Release workflow is started on master. master only receives tested
 # commits this way, so it has no push trigger here and the release does not run the tests again.
 name: Tests
 
@@ -60,7 +60,7 @@ jobs:
           if-no-files-found: ignore
 
   promote:
-    name: Promote to main
+    name: Promote to master
     needs: android
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-24.04
@@ -76,43 +76,43 @@ jobs:
           # The job token cannot push commits that change .github/workflows; a deploy key with write access can.
           ssh-key: ${{ secrets.MAIN_DEPLOY_KEY }}
       - id: check
-        name: Compare VERSION with main
+        name: Compare VERSION with master
         run: |
           version="$(.github/scripts/check-release.sh)"
-          if git rev-parse --verify --quiet origin/main > /dev/null; then
-            released="$(git show origin/main:VERSION 2> /dev/null | tr -d '[:space:]')"
+          if git rev-parse --verify --quiet origin/master > /dev/null; then
+            released="$(git show origin/master:VERSION 2> /dev/null | tr -d '[:space:]')"
           else
             released=""
           fi
           if [[ "$version" == "$released" ]]; then
-            echo "VERSION $version is already on main: nothing to release."
+            echo "VERSION $version is already on master: nothing to release."
             echo "promote=false" >> "$GITHUB_OUTPUT"
           else
-            echo "VERSION ${released:-(none)} on main, $version on develop: promoting $GITHUB_SHA."
+            echo "VERSION ${released:-(none)} on master, $version on develop: promoting $GITHUB_SHA."
             echo "promote=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Fast-forward main
+      - name: Fast-forward master
         if: steps.check.outputs.promote == 'true'
         env:
           HAS_KEY: ${{ secrets.MAIN_DEPLOY_KEY != '' }}
         run: |
           if [[ "$HAS_KEY" != "true" ]]; then
-            echo "::error::The MAIN_DEPLOY_KEY repository secret is missing: main cannot be updated."
+            echo "::error::The MAIN_DEPLOY_KEY repository secret is missing: master cannot be updated."
             exit 1
           fi
-          if git rev-parse --verify --quiet origin/main > /dev/null \
-            && ! git merge-base --is-ancestor origin/main "$GITHUB_SHA"; then
-            echo "::error::main has commits that are not on develop: merge main into develop first."
+          if git rev-parse --verify --quiet origin/master > /dev/null \
+            && ! git merge-base --is-ancestor origin/master "$GITHUB_SHA"; then
+            echo "::error::master has commits that are not on develop: merge master into develop first."
             exit 1
           fi
-          git push origin "$GITHUB_SHA:refs/heads/main"
-      - name: Start the release on main
+          git push origin "$GITHUB_SHA:refs/heads/master"
+      - name: Start the release on master
         if: steps.check.outputs.promote == 'true'
-        # Retried in case the dispatch API does not see the new main yet. If it still fails, start Release by
-        # hand on main: VERSION now matches, so a later push would not promote again.
+        # Retried in case the dispatch API does not see the new master yet. If it still fails, start Release by
+        # hand on master: VERSION now matches, so a later push would not promote again.
         run: |
           for _ in 1 2 3; do
-            gh workflow run release.yml --ref main && exit 0
+            gh workflow run release.yml --ref master && exit 0
             sleep 10
           done
           exit 1
