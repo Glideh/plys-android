@@ -1,0 +1,13 @@
+.gradle/
+.kotlin/
+**/build/
+local.properties
+*.keystore
+.idea/
+.DS_Store
+.env
+
+# Claude Code
+CLAUDE.md
+CLAUDE.local.md
+.claude/

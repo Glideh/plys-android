@@ -1,0 +1,23 @@
+# Android build tools; nothing else is needed on the host.
+#   docker compose run --rm android-build :app:assembleDebug
+services:
+  android-build:
+    image: plys-android-tools:dev
+    platform: linux/amd64
+    build:
+      context: ./docker
+      target: build
+    environment:
+      LOCAL_UID: ${UID:-1000}
+      LOCAL_GID: ${GID:-1000}
+    volumes:
+      - .:/workspace
+      - ${ANDROID_GRADLE_CACHE:-android-gradle}:/root/.gradle
+      - android-home:/root/.android
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  android-gradle:
+    name: plys-android-gradle
+  android-home:
+    name: plys-mobile-android-home

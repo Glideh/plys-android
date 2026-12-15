@@ -1,0 +1,48 @@
+package fr.plys.mobile
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.plys.mobile.ui.CatalogApp
+import fr.plys.mobile.ui.CatalogViewModel
+import fr.plys.mobile.ui.PlaybackScreen
+import fr.plys.mobile.ui.PlysTheme
+import fr.plys.mobile.ui.screenOrientation
+
+class MainActivity : ComponentActivity() {
+    private val model: CatalogViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
+        // The app is dark whatever the system theme: the bars keep light icons over it.
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        super.onCreate(savedInstanceState)
+        // Silent and non-blocking: a newer release only shows up later as an entry in the menu.
+        (application as PlysApplication).updater.start()
+        splashScreen.setOnExitAnimationListener { splash ->
+            splash.view.animate().alpha(0f).setDuration(280L).withEndAction { splash.remove() }.start()
+        }
+        setContent {
+            PlysTheme {
+                val state by model.state.collectAsStateWithLifecycle()
+                val item = state.playback
+                LaunchedEffect(item != null) { requestedOrientation = screenOrientation(playing = item != null) }
+                if (item != null) {
+                    PlaybackScreen(item, state.playbackPosition, model.api, model::closePlayer, state.playbackSource, state.playbackSelection)
+                } else {
+                    CatalogApp(model, state, Modifier.fillMaxSize())
+                }
+            }
+        }
+    }
+}
